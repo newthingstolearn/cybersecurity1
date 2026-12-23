@@ -8,7 +8,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 export default defineConfig(() => {
   return {
-    base: '/CyberShieldDefence/',
+    base: '/CyberSecurityworld/',
     plugins: [react(), tailwindcss()],
     resolve: {
       alias: {
