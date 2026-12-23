@@ -50,6 +50,26 @@ const haversineDistanceKm = (from: Coordinates, to: Coordinates) => {
   return 6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 };
 
+const BELAGAVI_STATION_FALLBACK: PoliceStation[] = [
+  { id: 'fallback-apmc', name: 'APMC Police Station', lat: 15.8839399, lon: 74.5086564, address: 'Bauxite Road, Sangameshwar Nagar, Ambedkar Nagar, Belagavi', phone: '0831 240 5232', isCyberCell: false, distanceKm: 0 },
+  { id: 'fallback-khade-bazar', name: 'Khade Bazar Police Station', lat: 15.8574546, lon: 74.5137166, address: 'Narvekar Galli, Khade Bazar, Raviwar Peth, Belagavi', phone: '0831 240 5232', isCyberCell: false, distanceKm: 0 },
+  { id: 'fallback-camp', name: 'Camp Police Station', lat: 15.8548335, lon: 74.5042006, address: 'High St, Camp, Belagavi, Karnataka', phone: '0831 240 5234', isCyberCell: false, distanceKm: 0 },
+  { id: 'fallback-shahapur', name: 'Shahapur Police Station', lat: 15.8396242, lon: 74.5096425, address: 'Shahapur, Belagavi', phone: '(91)-831-2405244', isCyberCell: false, distanceKm: 0 },
+  { id: 'fallback-rural', name: 'Belgaum Rural Police Station', lat: 15.8326557, lon: 74.5122929, address: 'GSS Gogte College Rd, Vadagoan, Belagavi', phone: '0831 240 5252', isCyberCell: false, distanceKm: 0 },
+  { id: 'fallback-tilakwadi', name: 'Tilakwadi Police Station', lat: 15.8359392, lon: 74.5015214, address: 'Guruwar Peth, Tilakwadi, Belagavi', phone: '080 2294 3346', isCyberCell: false, distanceKm: 0 },
+  { id: 'fallback-udyambag', name: 'Udyambag Police Station', lat: 15.8149752, lon: 74.4912244, address: 'Udyambag, Belagavi, Karnataka', phone: '0831 240 5238', isCyberCell: false, distanceKm: 0 },
+  { id: 'fallback-marihal', name: 'Marihal Police Station', lat: 15.8814487, lon: 74.6641596, address: 'Sulebhavi Cross, Bagalkot-Belgaum Rd, Marihal, Belagavi', phone: '0831 2405239', isCyberCell: false, distanceKm: 0 },
+];
+
+const isBelagaviCenter = (center: Coordinates) =>
+  Math.abs(center.lat - BELAGAVI_LOCATION.lat) < 0.1 &&
+  Math.abs(center.lon - BELAGAVI_LOCATION.lon) < 0.1;
+
+const belagaviFallback = (center: Coordinates) =>
+  BELAGAVI_STATION_FALLBACK
+    .map((station) => ({ ...station, distanceKm: haversineDistanceKm(center, station) }))
+    .sort((first, second) => first.distanceKm - second.distanceKm);
+
 const fetchStaticNearbyStations = async (
   category: SearchCategory,
   center: Coordinates,
@@ -71,24 +91,37 @@ const fetchStaticNearbyStations = async (
         method: 'POST',
         headers: {
           'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8',
+          Accept: 'application/json',
         },
         body: new URLSearchParams({
           data: `[out:json][timeout:20];(${selector});out center tags;`,
         }),
         signal,
       });
-      if (overpassResponse.ok) break;
-      overpassError = new Error(`Overpass returned ${overpassResponse.status}`);
+      if (overpassResponse.ok) {
+        const responseText = await overpassResponse.clone().text();
+        if (responseText.trimStart().startsWith('{')) break;
+        overpassError = new Error('Overpass returned a non-JSON response');
+      } else {
+        overpassError = new Error(`Overpass returned ${overpassResponse.status}`);
+      }
     } catch (error) {
       overpassError = error;
     }
   }
   if (!overpassResponse?.ok) {
+    if (category === 'police' && isBelagaviCenter(center)) return belagaviFallback(center);
     if (overpassError instanceof Error) throw overpassError;
     throw new Error('Station listings are temporarily unavailable. Please try again.');
   }
 
-  const overpassData = await overpassResponse.json() as { elements?: OverpassElement[] };
+  let overpassData: { elements?: OverpassElement[] };
+  try {
+    overpassData = await overpassResponse.json() as { elements?: OverpassElement[] };
+  } catch {
+    if (category === 'police' && isBelagaviCenter(center)) return belagaviFallback(center);
+    throw new Error('Station listings are temporarily unavailable. Please try again.');
+  }
   let stations = (overpassData.elements || []).map((element): PoliceStation | null => {
     const coordinates = element.center || (
       element.lat !== undefined && element.lon !== undefined
