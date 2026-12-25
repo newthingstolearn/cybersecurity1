@@ -16,8 +16,6 @@ import {
   HelpCircle,
   Eye,
   Radio,
-  Bot,
-  MessageSquare
 } from 'lucide-react';
 import { ActivePage, LanguageCode } from '../types';
 import { REAL_WORLD_STATS, CASE_STUDIES, CYBER_FUNDAMENTALS, THREAT_RADAR_ITEMS } from '../data/cyberIntroData';
@@ -40,23 +38,23 @@ export const HomePage: React.FC<Props> = ({ onNavigate, language, onOpenSOS }) =
   const [selectedCaseStudy, setSelectedCaseStudy] = React.useState(CASE_STUDIES[0]);
 
   return (
-    <div className="space-y-10 sm:space-y-16 py-4 sm:py-10 max-w-full overflow-hidden">
+    <div className="space-y-8 sm:space-y-12 py-5 sm:py-8 max-w-full overflow-hidden">
       {/* Hero Section */}
-      <section className="relative overflow-hidden rounded-2xl sm:rounded-[32px] bg-[var(--color-bg-white)] dark:bg-[#161224] p-4 sm:p-12 border border-[#8D65EC]/20 shadow-[0_18px_50px_-28px_rgba(94,23,235,0.38)]">
+      <section className="relative overflow-hidden rounded-2xl sm:rounded-[28px] bg-[var(--color-bg-white)] dark:bg-[#161224] p-5 sm:p-10 lg:p-12 border border-[#8D65EC]/20 shadow-[0_18px_50px_-28px_rgba(94,23,235,0.38)]">
         <div className="absolute top-0 right-0 w-96 h-96 bg-[#F2EEFC] dark:bg-[#5E17EB]/15 rounded-full blur-3xl pointer-events-none" />
         <div className="absolute bottom-0 left-0 w-96 h-96 bg-[#F2EEFC]/80 dark:bg-[#8D65EC]/10 rounded-full blur-3xl pointer-events-none" />
 
-        <div className="max-w-4xl relative z-10 space-y-6">
+        <div className="max-w-5xl relative z-10 space-y-5 sm:space-y-6">
           <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#F2EEFC] dark:bg-[#5E17EB]/25 border border-[#8D65EC]/35 text-[#5E17EB] dark:text-[#C4B5FD] text-xs font-bold tracking-[0.12em] uppercase">
             <Radio className="w-3.5 h-3.5 text-[#5E17EB] dark:text-[#8D65EC] animate-pulse" />
             <span>{lh.heroBadge}</span>
           </div>
 
-          <h1 className="text-3xl sm:text-5xl lg:text-6xl font-black tracking-[-0.04em] text-[#1D1B28] dark:text-white leading-[0.95]">
+          <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black tracking-[-0.04em] text-[#1D1B28] dark:text-white leading-[1]">
             {lh.heroTitle}
           </h1>
 
-          <p className="text-base sm:text-xl text-[#6E6B7B] dark:text-slate-300 max-w-2xl leading-relaxed">
+          <p className="text-base sm:text-lg lg:text-xl text-[#6E6B7B] dark:text-slate-300 max-w-3xl leading-relaxed">
             {lh.heroSubtitle}
           </p>
 
@@ -88,14 +86,6 @@ export const HomePage: React.FC<Props> = ({ onNavigate, language, onOpenSOS }) =
               <span>{language === 'kn' ? 'ಸಮಸ್ಯೆ ವರದಿ ಮಾಡಿ' : 'Report an issue'}</span>
             </button>
 
-            {/* AI Advisor Button */}
-            <button
-              onClick={() => onNavigate('chatbot')}
-              className="w-full sm:w-auto justify-center px-4 sm:px-6 py-3 bg-gradient-to-r from-[#5E17EB] to-[#8D65EC] hover:from-[#4D0FD4] hover:to-[#7B51E8] text-white font-extrabold rounded-xl flex items-center gap-2 transition-all hover:scale-105 shadow-lg shadow-[#5E17EB]/25 text-sm sm:text-base cursor-pointer border border-[#8D65EC]/40"
-            >
-              <Bot className="w-4 h-4 text-purple-200" />
-              <span>{language === 'kn' ? 'ಎಐ ಸೈಬರ್ ಸಲಹೆಗಾರ' : 'AI Cyber Advisor'}</span>
-            </button>
           </div>
         </div>
 
@@ -128,103 +118,6 @@ export const HomePage: React.FC<Props> = ({ onNavigate, language, onOpenSOS }) =
 
       {/* Recent Scam Alerts (Search Grounding Enabled) */}
       <RecentScamAlerts language={language} />
-
-      {/* 24/7 AI Cybersecurity Defense Assistant Spotlight */}
-      <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#1D1B28] via-[#2F145C] to-[#1D1B28] text-white p-6 sm:p-10 border border-[#8D65EC]/35 shadow-2xl space-y-6">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-          <div className="space-y-3 max-w-2xl">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#5E17EB]/30 text-[#C4B5FD] border border-[#8D65EC]/40 text-xs font-extrabold uppercase tracking-wider">
-              <Bot className="w-3.5 h-3.5 text-[#C4B5FD]" />
-              <span>{language === 'kn' ? '24/7 ನೈಜ ಸಮಯದ ಎಐ ರಕ್ಷಣೆ' : '24/7 Live AI Cyber Defense'}</span>
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping" />
-            </div>
-            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-black text-white tracking-tight">
-              {language === 'kn' ? 'ಸೈಬರ್‌ಶೀಲ್ಡ್ ಎಐ ಭದ್ರತಾ ಸಹಾಯಕ' : 'Ask CyberShield AI Security Advisor'}
-            </h2>
-            <p className="text-xs sm:text-sm text-purple-200/90 leading-relaxed">
-              {language === 'kn'
-                ? 'ಸಂಶಯಾಸ್ಪದ ಪೊಲೀಸ್ ವಿಡಿಯೋ ಕಾಲ್‌ಗಳು, ಅಜ್ಞಾತ ಕ್ಯೂಆರ್ ಕೋಡ್‌ಗಳು, ನಕಲಿ ಎಪಿಕೆ ಲಿಂಕ್‌ಗಳು ಅಥವಾ ತುರ್ತು ಹಣ ಕಡಿತದ ಕುರಿತು ತ್ವರಿತ ವಿಧಿವಿಜ್ಞಾನ ವಿಶ್ಲೇಷಣೆ ಪಡೆಯಿರಿ.'
-                : 'Instant forensic analysis for coercive police video calls, suspicious marketplace QR codes, malicious APK download links, and rapid Golden Hour banking freeze guidance.'}
-            </p>
-          </div>
-
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 shrink-0">
-            <button
-              onClick={() => onNavigate('chatbot')}
-              className="px-6 py-3.5 bg-[#5E17EB] hover:bg-[#4D0FD4] text-white font-black rounded-2xl flex items-center justify-center gap-2 text-sm shadow-xl shadow-[#5E17EB]/40 hover:scale-105 transition-all cursor-pointer border border-[#8D65EC]/40"
-            >
-              <MessageSquare className="w-4 h-4" />
-              <span>{language === 'kn' ? 'ಎಐ ಜೊತೆ ಚಾಟ್ ಪ್ರಾರಂಭಿಸಿ' : 'Launch Cyber Chatbot'}</span>
-              <ArrowRight className="w-4 h-4" />
-            </button>
-          </div>
-        </div>
-
-        {/* 4 Interactive Sample Inquiry Cards */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-2">
-          {[
-            {
-              icon: '🚨',
-              title: language === 'kn' ? 'ಡಿಜಿಟಲ್ ಅರೆಸ್ಟ್ ಪರಿಶೀಲನೆ' : 'Verify Police Video Call',
-              desc: language === 'kn' ? 'ಸ್ಕೈಪ್‌ನಲ್ಲಿ ಸಿಬಿಐ ಅಥವಾ ಮುಂಬೈ ಪೊಲೀಸ್ ಕರೆ ಬಂದಿದೆಯೇ?' : 'Coercive video call claiming to be CBI or customs parcel?',
-              prompt: language === 'kn' ? 'ನಕಲಿ ಪೊಲೀಸ್ / ಸಿಬಿಐ ವಿಡಿಯೋ ಕಾಲ್ ಬಂದಿದೆ (ಡಿಜಿಟಲ್ ಅರೆಸ್ಟ್)' : 'I received a video call claiming to be Mumbai Police or CBI saying an illegal parcel has my Aadhaar card.'
-            },
-            {
-              icon: '💳',
-              title: language === 'kn' ? 'ಕ್ಯೂಆರ್ ಕೋಡ್ & ಯುಪಿಐ' : 'Marketplace QR Code Check',
-              desc: language === 'kn' ? 'ಹಣ ಪಡೆಯಲು ಕ್ಯೂಆರ್ ಸ್ಕ್ಯಾನ್ ಅಥವಾ ಪಿನ್ ಕೇಳುತ್ತಿದ್ದಾರಾ?' : 'Buyer sent a QR code to pay you and asked for your PIN?',
-              prompt: language === 'kn' ? 'ಕ್ಯೂಆರ್ ಕೋಡ್ ಸ್ಕ್ಯಾನ್ ಮಾಡಿ ಹಣ ಸ್ವೀಕರಿಸಲು ಹೇಳುತ್ತಿದ್ದಾರೆ' : 'A buyer on OLX sent me a QR code and told me to scan it and enter my PIN to receive payment.'
-            },
-            {
-              icon: '⚡',
-              title: language === 'kn' ? 'ನಕಲಿ ವಿದ್ಯುತ್ ಬಿಲ್ / APK' : 'Fake Utility Bill & APK Link',
-              desc: language === 'kn' ? 'ಇಂದು ವಿದ್ಯುತ್ ಕಟ್ ಆಗುತ್ತದೆ ಎಂದು APK ಆಪ್ ಕಳುಹಿಸಿದ್ದಾರಾ?' : 'Unsolicited SMS claiming power will be cut tonight unless you install an APK?',
-              prompt: language === 'kn' ? 'ವಿದ್ಯುತ್ ಕಟ್ ಆಗುತ್ತದೆ ಎಂದು APK ಆಪ್ ಡೌನ್‌ಲೋಡ್ ಮಾಡಲು ಸಂದೇಶ ಬಂದಿದೆ' : 'Received an SMS saying my electricity bill is unpaid and power will be cut tonight unless I click a link.'
-            },
-            {
-              icon: '🛑',
-              title: language === 'kn' ? 'ತುರ್ತು ಸುವರ್ಣ ಗಂಟೆ ಕ್ರಮ' : 'Golden Hour Bank Debit',
-              desc: language === 'kn' ? 'ಅನುಮತಿಯಿಲ್ಲದೆ ಖಾತೆಯಿಂದ ಹಣ ಕಡಿತಗೊಂಡಿದೆಯೇ?' : 'Money debited without authorization in the last 2 hours?',
-              prompt: language === 'kn' ? 'ನನ್ನ ಅನುಮತಿಯಿಲ್ಲದೆ ಖಾತೆಯಿಂದ ಹಣ ಕಡಿತವಾಗಿದೆ — ಏನು ಮಾಡಬೇಕು?' : 'Money was just debited from my bank account without my permission. What are my exact Golden Hour steps?'
-            }
-          ].map((card, cIdx) => (
-            <div
-              key={cIdx}
-              onClick={() => {
-                sessionStorage.setItem(`cybershield_chat_history_${language}`, JSON.stringify([
-                  {
-                    id: `usr-${Date.now()}`,
-                    role: 'user',
-                    text: card.prompt,
-                    timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-                  }
-                ]));
-                onNavigate('chatbot');
-              }}
-              className="bg-[#161224]/90 hover:bg-[#1D1B28] border border-[#8D65EC]/30 hover:border-[#8D65EC] rounded-2xl p-4 transition-all duration-200 cursor-pointer group flex flex-col justify-between space-y-2 hover:scale-[1.02] shadow-sm"
-            >
-              <div className="space-y-1.5">
-                <div className="flex items-center justify-between">
-                  <span className="text-xl">{card.icon}</span>
-                  <span className="text-[10px] font-bold text-[#C4B5FD] group-hover:underline flex items-center gap-0.5">
-                    <span>Ask AI</span>
-                    <ArrowRight className="w-2.5 h-2.5" />
-                  </span>
-                </div>
-                <h4 className="font-extrabold text-sm text-white group-hover:text-[#C4B5FD] transition-colors">
-                  {card.title}
-                </h4>
-                <p className="text-[11px] text-purple-200/80 leading-snug">
-                  {card.desc}
-                </p>
-              </div>
-              <div className="pt-2 border-t border-[#8D65EC]/20 text-[10px] text-purple-300 font-medium">
-                Tap to analyze threat →
-              </div>
-            </div>
-          ))}
-        </div>
-      </section>
 
       {/* Real-World Data & Statistics */}
       <section className="space-y-6">

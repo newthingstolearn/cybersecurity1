@@ -9,7 +9,6 @@ export interface TranslationDictionary {
   navSenior: string;
   navStudent: string;
   navHelpline: string;
-  navChatbot?: string;
   sosButton: string;
   emergencyTitle: string;
   goldenHour: string;
@@ -56,7 +55,6 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationDictionary> = {
     navSenior: 'Senior Citizen Mode',
     navStudent: 'Student & Youth Mode',
     navHelpline: 'Helplines',
-    navChatbot: 'AI Cyber Advisor',
     sosButton: 'EMERGENCY SOS',
     emergencyTitle: 'Emergency Scam Freeze Protocol',
     goldenHour: 'The Golden Hour (0 - 2 Hours)',
@@ -101,7 +99,6 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationDictionary> = {
     navSenior: 'ಹಿರಿಯ ನಾಗರಿಕರ ಮೋಡ್',
     navStudent: 'ವಿದ್ಯಾರ್ಥಿ & ಯುವ ಮೋಡ್',
     navHelpline: 'ಸಹಾಯವಾಣಿ ಸಂಖ್ಯೆಗಳು',
-    navChatbot: 'ಸೈಬರ್ ಎಐ ಸಹಾಯಕ',
     sosButton: 'ತುರ್ತು SOS (1930)',
     emergencyTitle: 'ತುರ್ತು ಬ್ಯಾಂಕ್ & ಖಾತೆ ಸ್ಥಗಿತಗೊಳಿಸುವ ಪ್ರೋಟೋಕಾಲ್',
     goldenHour: 'ಸುವರ್ಣ ಗಂಟೆ (0 - 2 ಗಂಟೆಗಳು)',
@@ -146,7 +143,6 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationDictionary> = {
     navSenior: 'वरिष्ठ नागरिक मोड',
     navStudent: 'छात्र व युवा मोड',
     navHelpline: 'हेल्पलाइन नंबर',
-    navChatbot: 'एआई साइबर सलाहकार',
     sosButton: 'आपातकालीन SOS',
     emergencyTitle: 'तुरंत बैंक व खाता फ्रीज प्रोटोकॉल',
     goldenHour: 'गोल्डन ऑवर (0 - 2 घंटे)',
@@ -191,7 +187,6 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationDictionary> = {
     navSenior: 'Modo Adultos Mayores',
     navStudent: 'Modo Estudiantes',
     navHelpline: 'Líneas de Ayuda',
-    navChatbot: 'Asesor IA Ciber',
     sosButton: 'SOS DE EMERGENCIA',
     emergencyTitle: 'Protocolo de Emergencia Antifraude',
     goldenHour: 'La Hora Dorada (0 - 2 Horas)',
@@ -236,7 +231,6 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationDictionary> = {
     navSenior: 'Mode Seniors',
     navStudent: 'Mode Étudiants',
     navHelpline: 'Numéros d’Urgence',
-    navChatbot: 'Conseiller IA Cyber',
     sosButton: 'SOS URGENCE',
     emergencyTitle: 'Protocole de Blocage d’Urgence',
     goldenHour: 'L’Heure d’Or (0 - 2 Heures)',
@@ -281,7 +275,6 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationDictionary> = {
     navSenior: 'Senioren-Modus',
     navStudent: 'Studenten-Modus',
     navHelpline: 'Notfallnummern',
-    navChatbot: 'KI-Sicherheitsberater',
     sosButton: 'NOTFALL SOS',
     emergencyTitle: 'Notfall-Sperrprotokoll',
     goldenHour: 'Die goldene Stunde (0 - 2 Std.)',
@@ -326,7 +319,6 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationDictionary> = {
     navSenior: 'প্রবীণ নাগরিক মোড',
     navStudent: 'শিক্ষার্থী মোড',
     navHelpline: 'হেল্পলাইন নম্বর',
-    navChatbot: 'এআই সাইবার উপদেষ্টা',
     sosButton: 'জরুরি এসওএস',
     emergencyTitle: 'জরুরি অ্যাকাউন্ট ফ্রিজ প্রোটোকল',
     goldenHour: 'গোল্ডেন আওয়ার (০ - ২ ঘণ্টা)',
@@ -371,7 +363,6 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationDictionary> = {
     navSenior: 'மூத்த குடிமக்கள் பயன்முறை',
     navStudent: 'மாணவர்கள் பயன்முறை',
     navHelpline: 'உதவி எண்கள்',
-    navChatbot: 'AI சைபர் ஆலோசகர்',
     sosButton: 'அவசர SOS',
     emergencyTitle: 'அவசர கணக்கு முடக்கம்',
     goldenHour: 'கோல்டன் ஹவர் (0 - 2 மணி நேரம்)',
@@ -416,7 +407,6 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationDictionary> = {
     navSenior: 'సీనియర్ సిటిజన్ మోడ్',
     navStudent: 'విద్యార్థి మోడ్',
     navHelpline: 'హెల్ప్‌లైన్ నంబర్లు',
-    navChatbot: 'AI సైబర్ సలహాదారు',
     sosButton: 'అత్యవసర SOS',
     emergencyTitle: 'అత్యవసర ఖాతా స్తంభింపజేసే ప్రోటోకాల్',
     goldenHour: 'గోల్డెన్ అవర్ (0 - 2 గంటలు)',
@@ -461,7 +451,6 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationDictionary> = {
     navSenior: 'ज्येष्ठ नागरिक मोड',
     navStudent: 'विद्यार्थी मोड',
     navHelpline: 'हेल्पलाइन क्रमांक',
-    navChatbot: 'एआय सायबर सल्लागार',
     sosButton: 'तातडीचे SOS',
     emergencyTitle: 'खाते गोठवण्याचा तत्काळ प्रोटोकॉल',
     goldenHour: 'गोल्डन अवर (० - २ तास)',

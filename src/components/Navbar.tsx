@@ -11,7 +11,6 @@ import {
   Menu, 
   X, 
   PhoneForwarded,
-  Bot,
   MapPinned,
 } from 'lucide-react';
 import { ActivePage, LanguageCode } from '../types';
@@ -50,7 +49,6 @@ export const Navbar: React.FC<Props> = ({
         case 'student': return 'ವಿದ್ಯಾರ್ಥಿ';
         case 'helplines': return 'ಸಹಾಯವಾಣಿ';
         case 'stations': return 'ಹತ್ತಿರದ ಠಾಣೆಗಳು';
-        case 'chatbot': return 'ಎಐ ಸಲಹೆಗಾರ';
         default: return '';
       }
     }
@@ -65,7 +63,6 @@ export const Navbar: React.FC<Props> = ({
         case 'student': return 'छात्र';
         case 'helplines': return 'हेल्पलाइन';
         case 'stations': return 'नज़दीकी पुलिस';
-        case 'chatbot': return 'एआई सलाहकार';
         default: return '';
       }
     }
@@ -80,7 +77,6 @@ export const Navbar: React.FC<Props> = ({
         case 'student': return 'Jóvenes';
         case 'helplines': return 'Ayuda';
         case 'stations': return 'Policía cercana';
-        case 'chatbot': return 'IA Asesor';
         default: return '';
       }
     }
@@ -95,7 +91,6 @@ export const Navbar: React.FC<Props> = ({
         case 'student': return 'Jeunes';
         case 'helplines': return 'Numéros';
         case 'stations': return 'Police proche';
-        case 'chatbot': return 'IA Conseil';
         default: return '';
       }
     }
@@ -110,7 +105,6 @@ export const Navbar: React.FC<Props> = ({
         case 'student': return 'Jugend';
         case 'helplines': return 'Hilfe';
         case 'stations': return 'Polizei in der Nähe';
-        case 'chatbot': return 'KI-Berater';
         default: return '';
       }
     }
@@ -125,7 +119,6 @@ export const Navbar: React.FC<Props> = ({
         case 'student': return 'শিক্ষার্থী';
         case 'helplines': return 'হেল্পলাইন';
         case 'stations': return 'কাছের পুলিশ';
-        case 'chatbot': return 'এআই পরামর্শক';
         default: return '';
       }
     }
@@ -140,7 +133,6 @@ export const Navbar: React.FC<Props> = ({
         case 'student': return 'மாணவர்';
         case 'helplines': return 'உதவி';
         case 'stations': return 'அருகிலுள்ள காவல்';
-        case 'chatbot': return 'AI ஆலோசகர்';
         default: return '';
       }
     }
@@ -155,7 +147,6 @@ export const Navbar: React.FC<Props> = ({
         case 'student': return 'విద్యార్థి';
         case 'helplines': return 'నంబర్లు';
         case 'stations': return 'సమీప పోలీస్';
-        case 'chatbot': return 'AI సలహాదారు';
         default: return '';
       }
     }
@@ -170,7 +161,6 @@ export const Navbar: React.FC<Props> = ({
         case 'student': return 'विद्यार्थी';
         case 'helplines': return 'हेल्पलाइन';
         case 'stations': return 'जवळचे पोलीस';
-        case 'chatbot': return 'एआय सल्लागार';
         default: return '';
       }
     }
@@ -184,22 +174,20 @@ export const Navbar: React.FC<Props> = ({
       case 'student': return 'Students';
       case 'helplines': return 'Helplines';
       case 'stations': return 'Nearby Police';
-      case 'chatbot': return 'AI Advisor';
       default: return '';
     }
   };
 
   const navItems = [
     { id: 'home' as ActivePage, label: getNavLabel('home'), fullTitle: t.navHome, icon: <Shield className="w-3.5 h-3.5 shrink-0" /> },
-    { id: 'scams' as ActivePage, label: getNavLabel('scams'), fullTitle: t.navScams, icon: <AlertOctagon className="w-3.5 h-3.5 shrink-0" />, badge: '9 Types', badgeColor: 'bg-red-500/20 text-red-300' },
-    { id: 'quiz' as ActivePage, label: getNavLabel('quiz'), fullTitle: t.navQuiz, icon: <HelpCircle className="w-3.5 h-3.5 shrink-0" />, badge: 'Game', badgeColor: 'bg-emerald-500/20 text-emerald-300' },
-    { id: 'emergency' as ActivePage, label: getNavLabel('emergency'), fullTitle: t.navEmergency, icon: <LifeBuoy className="w-3.5 h-3.5 shrink-0" />, badge: 'SOS', badgeColor: 'bg-amber-500/20 text-amber-300' },
+    { id: 'scams' as ActivePage, label: getNavLabel('scams'), fullTitle: t.navScams, icon: <AlertOctagon className="w-3.5 h-3.5 shrink-0" /> },
+    { id: 'quiz' as ActivePage, label: getNavLabel('quiz'), fullTitle: t.navQuiz, icon: <HelpCircle className="w-3.5 h-3.5 shrink-0" /> },
+    { id: 'emergency' as ActivePage, label: getNavLabel('emergency'), fullTitle: t.navEmergency, icon: <LifeBuoy className="w-3.5 h-3.5 shrink-0" /> },
     { id: 'tools' as ActivePage, label: getNavLabel('tools'), fullTitle: t.navTools, icon: <Wrench className="w-3.5 h-3.5 shrink-0" /> },
-    { id: 'senior' as ActivePage, label: getNavLabel('senior'), fullTitle: t.navSenior, icon: <HeartHandshake className="w-3.5 h-3.5 shrink-0" />, badge: 'Accessible', badgeColor: 'bg-purple-500/20 text-purple-300' },
-    { id: 'student' as ActivePage, label: getNavLabel('student'), fullTitle: t.navStudent, icon: <GraduationCap className="w-3.5 h-3.5 shrink-0" />, badge: 'Youth', badgeColor: 'bg-cyan-500/20 text-cyan-300' },
+    { id: 'senior' as ActivePage, label: getNavLabel('senior'), fullTitle: t.navSenior, icon: <HeartHandshake className="w-3.5 h-3.5 shrink-0" /> },
+    { id: 'student' as ActivePage, label: getNavLabel('student'), fullTitle: t.navStudent, icon: <GraduationCap className="w-3.5 h-3.5 shrink-0" /> },
     { id: 'helplines' as ActivePage, label: getNavLabel('helplines'), fullTitle: t.navHelpline, icon: <PhoneCall className="w-3.5 h-3.5 shrink-0" /> },
     { id: 'stations' as ActivePage, label: getNavLabel('stations'), fullTitle: getNavLabel('stations'), icon: <MapPinned className="w-3.5 h-3.5 shrink-0" /> },
-    { id: 'chatbot' as ActivePage, label: getNavLabel('chatbot'), fullTitle: t.navChatbot || 'AI Advisor', icon: <Bot className="w-3.5 h-3.5 shrink-0 text-cyan-500" />, badge: 'AI', badgeColor: 'bg-cyan-500/20 text-cyan-400' },
   ];
 
   const handleSelectNav = (page: ActivePage) => {
@@ -208,7 +196,7 @@ export const Navbar: React.FC<Props> = ({
   };
 
   return (
-    <header className="sticky top-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 transition-colors w-full">
+    <header className="relative sticky top-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 transition-colors w-full">
       <div className="max-w-7xl mx-auto px-3 sm:px-4 lg:px-6">
         <div className="flex items-center justify-between h-14 sm:h-16 gap-2">
           {/* Logo & Brand */}
@@ -298,32 +286,25 @@ export const Navbar: React.FC<Props> = ({
 
       {/* Mobile Drawer Menu */}
       {mobileMenuOpen && (
-        <div className="2xl:hidden bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 px-4 pt-2 pb-6 space-y-4">
+        <div className="2xl:hidden absolute right-3 sm:right-5 top-full mt-2 w-[calc(100%-1.5rem)] sm:w-[26rem] max-h-[calc(100vh-5.5rem)] overflow-y-auto rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-3 shadow-2xl shadow-slate-900/20">
           {/* Navigation Links */}
-          <div className="space-y-1">
+          <div className="space-y-1.5">
             {navItems.map((item) => {
               const isActive = activePage === item.id;
               return (
                 <button
                   key={item.id}
                   onClick={() => handleSelectNav(item.id)}
-                  className={`w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-semibold flex items-center justify-between transition-colors cursor-pointer ${
+                  className={`w-full min-h-11 text-left px-3.5 py-2.5 rounded-xl text-sm font-semibold flex items-center justify-between transition-colors cursor-pointer ${
                     isActive
                       ? 'bg-[#5E17EB] text-white font-bold shadow-md shadow-[#5E17EB]/30'
                       : 'text-[#6E6B7B] dark:text-slate-300 hover:bg-[#F2EEFC]/60 dark:hover:bg-slate-800 hover:text-[#1D1B28]'
                   }`}
                 >
-                  <div className="flex items-center gap-2.5">
+                  <div className="flex items-center gap-2.5 min-w-0">
                     {item.icon}
-                    <span>{item.fullTitle}</span>
+                    <span className="truncate">{item.fullTitle}</span>
                   </div>
-                  {item.badge && (
-                    <span className={`text-[10px] px-2 py-0.5 rounded-full font-bold uppercase ${
-                      isActive ? 'bg-black text-cyan-300' : item.badgeColor || 'bg-slate-200 text-slate-700'
-                    }`}>
-                      {item.badge}
-                    </span>
-                  )}
                 </button>
               );
             })}

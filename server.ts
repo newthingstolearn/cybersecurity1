@@ -376,7 +376,8 @@ app.get('/api/nearby-stations', async (req, res) => {
         const geocodeUrl = new URL(NOMINATIM_ENDPOINT);
         geocodeUrl.searchParams.set('q', city);
         geocodeUrl.searchParams.set('format', 'jsonv2');
-        geocodeUrl.searchParams.set('limit', '1');
+        geocodeUrl.searchParams.set('limit', '5');
+        geocodeUrl.searchParams.set('countrycodes', 'in');
         const geocodeResponse = await fetch(geocodeUrl, {
           headers: {
             Accept: 'application/json',
@@ -389,8 +390,12 @@ app.get('/api/nearby-stations', async (req, res) => {
           return res.status(502).json({ error: 'Could not find that city right now. Please try again.' });
         }
 
-        const geocodedLocations = await geocodeResponse.json() as Array<{ lat: string; lon: string }>;
-        const firstResult = geocodedLocations[0];
+        const geocodedLocations = await geocodeResponse.json() as Array<{ lat: string; lon: string; addresstype?: string; type?: string }>;
+        const firstResult =
+          geocodedLocations.find((location) =>
+            ['city', 'town', 'village'].includes(location.addresstype || '') ||
+            location.type === 'city'
+          ) || geocodedLocations[0];
         const lat = Number(firstResult?.lat);
         const lon = Number(firstResult?.lon);
         if (!Number.isFinite(lat) || !Number.isFinite(lon)) {
@@ -489,249 +494,6 @@ app.get('/api/nearby-stations', async (req, res) => {
   } catch (error) {
     console.error('Nearby station lookup failed:', error);
     res.status(502).json({ error: 'Station listings are temporarily unavailable. Please try again.' });
-  }
-});
-
-const CYBER_CHAT_SYSTEM_INSTRUCTION = `You are CyberShield AI, a helpful, honest, and empathetic general-purpose assistant with a strong specialization in cybersecurity and fraud prevention.
-You can help with questions across everyday topics, education, science, technology, writing, planning, and problem-solving, as well as cybersecurity. Do not claim credentials or professional qualifications you do not have.
-
-Guidelines:
-- Answer the user's actual question directly. Explain complex topics clearly, adapt the depth to the request, and ask a brief follow-up only when essential.
-- Use Google Search grounding for current or changing facts when available. Clearly distinguish verified/current facts from general knowledge, and say when you are uncertain.
-- For cybersecurity, identify suspicious messages, links, job offers, OTP requests, and calls; give calm and practical next steps.
-- For alleged digital arrests in India, clarify that police and courts do not arrest or conduct interrogations over WhatsApp/Skype video calls; advise hanging up and contacting authorities independently.
-- For UPI/QR safety, clarify that a UPI PIN authorizes sending money, not receiving it.
-- For suspected voice cloning, advise independently calling the person on a trusted number and using a family safe word.
-- For financial fraud in India, recommend calling 1930 and visiting cybercrime.gov.in; for other countries, direct users to their local bank and official reporting authority.
-- NEVER request real passwords, OTPs, CVVs, recovery codes, or full payment card numbers. Warn users not to share them in chat.
-- Do not present uncertain legal, medical, financial, or safety guidance as definitive; recommend a qualified professional or official source for consequential decisions.
-
-Tone & Safety Standards:
-- Calm, respectful, practical, and reassuring.
-- Structure answers clearly with concise headings, bullets, and actionable steps when useful.
-- If the user talks in Kannada, Hindi, Spanish, or any other language, answer fluently and naturally in that language unless they request another.`;
-
-const CHAT_LANGUAGE_NAMES: Record<string, string> = {
-  en: 'English',
-  hi: 'Hindi',
-  kn: 'Kannada',
-  es: 'Spanish',
-  fr: 'French',
-  de: 'German',
-  bn: 'Bengali',
-  ta: 'Tamil',
-  te: 'Telugu',
-  mr: 'Marathi',
-};
-
-function getSecurityFallbackReply(userText: string, lang: string = 'en'): string | null {
-  const text = (userText || '').toLowerCase();
-  const isKn = lang === 'kn';
-
-  // 1. Digital Arrest / Fake Police Extortion
-  if (text.includes('digital arrest') || text.includes('police') || text.includes('cbi') || text.includes('video call') || text.includes('ಅರೆಸ್ಟ್') || text.includes('ಪೊಲೀಸ್') || text.includes('court') || text.includes('customs') || text.includes('fedex') || text.includes('parcel')) {
-    if (isKn) {
-      return `🚨 **ಡಿಜಿಟಲ್ ಅರೆಸ್ಟ್ ಎಚ್ಚರಿಕೆ - ತಕ್ಷಣ ಕಾಲ್ ಕಟ್ ಮಾಡಿ!**
-
-1. **ಯಾವುದೇ ನಿಜವಾದ ಪೊಲೀಸ್ ವಿಡಿಯೋ ಕಾಲ್ ಮಾಡುವುದಿಲ್ಲ:** ಭಾರತದ ಯಾವುದೇ ಪೊಲೀಸ್, ಸಿಬಿಐ, ಎನ್‌ಸಿಬಿ ಅಥವಾ ನ್ಯಾಯಾಲಯವು ಸ್ಕೈಪ್ ಅಥವಾ ವಾಟ್ಸಾಪ್ ವಿಡಿಯೋ ಕಾಲ್‌ನಲ್ಲಿ ಬಂಧನ ಮಾಡುವುದಿಲ್ಲ. ಭಾರತೀಯ ಕಾನೂನಿನಲ್ಲಿ "ಡಿಜಿಟಲ್ ಅರೆಸ್ಟ್" ಎಂಬ ಪರಿಕಲ್ಪನೆಯೇ ಇಲ್ಲ.
-2. **ಹಣ ವರ್ಗಾಯಿಸಬೇಡಿ:** ನಿಮ್ಮನ್ನು ಹೆದರಿಸಿ "ಪರಿಶೀಲನಾ ಖಾತೆಗೆ" ಹಣ ಹಾಕಲು ಕೇಳಿದರೆ ಅದು 100% ವಂಚಕರ ಜಾಲ.
-3. **ತಕ್ಷಣ ಕ್ರಮ ಕೈಗೊಳ್ಳಿ:** ತಕ್ಷಣ ಕಾಲ್ ಕಟ್ ಮಾಡಿ, ಮೊಬೈಲ್‌ನಲ್ಲಿ **1930** (ರಾಷ್ಟ್ರೀಯ ಸೈಬರ್ ಕ್ರೈಮ್ ಹೆಲ್ಪ್‌ಲೈನ್) ಗೆ ಕರೆ ಮಾಡಿ ಅಥವಾ cybercrime.gov.in ನಲ್ಲಿ ದೂರು ದಾಖಲಿಸಿ.`;
-    }
-    return `🚨 **CRITICAL ADVISORY: THIS IS A "DIGITAL ARREST" SCAM!**
-
-1. **Law Enforcement NEVER Conducts Video Arrests:** Real police, CBI, Customs, NCB, ED, and courts NEVER place citizens under "Digital Arrest" or interrogate anyone over Skype/WhatsApp video calls.
-2. **Never Transfer Any Money:** Scammers falsely claim you have illegal parcels or drugs and demand funds into a "government verification account" to clear your name.
-3. **Immediate Actions:**
-   - Hang up the video call immediately. Block the number.
-   - Dial **1930** (National Cyber Crime Reporting Portal) immediately or visit [cybercrime.gov.in](https://cybercrime.gov.in).
-   - Inform your family or visit your local police station in person. You are in control!`;
-  }
-
-  // 2. UPI / QR Code / Marketplace Scams
-  if (text.includes('qr') || text.includes('upi') || text.includes('pin') || text.includes('ಕ್ಯೂಆರ್') || text.includes('ಪಿನ್') || text.includes('olx') || text.includes('marketplace')) {
-    if (isKn) {
-      return `⚠️ **ಯುಪಿಐ ಸುವರ್ಣ ನಿಯಮ ನೆನಪಿಡಿ:**
-
-1. **ಹಣ ಸ್ವೀಕರಿಸಲು ಪಿನ್ ಬೇಡ:** ಯುಪಿಐ ಮೂಲಕ ಯಾರಾದರೂ ನಿಮಗೆ ಹಣ ಕಳುಹಿಸಲು ಕ್ಯೂಆರ್ ಕೋಡ್ ಸ್ಕ್ಯಾನ್ ಮಾಡಿ ಅಥವಾ ಪಿನ್ ಹಾಕಿ ಎಂದರೆ ಅದು ವಂಚನೆ!
-2. **ಪಿನ್ ಕೇವಲ ಹಣ ಕಳುಹಿಸಲು ಮಾತ್ರ:** ನೀವು ಯುಪಿಐ ಪಿನ್ ಹಾಕಿದ ತಕ್ಷಣ ನಿಮ್ಮ ಖಾತೆಯಿಂದ ಹಣ ಕಡಿತಗೊಳ್ಳುತ್ತದೆ, ಹಣ ಜಮೆಯಾಗುವುದಿಲ್ಲ.
-3. **ತಕ್ಷಣ ಏನು ಮಾಡಬೇಕು:** ಅಪರಿಚಿತ ಕ್ಯೂಆರ್ ಕೋಡ್ ಸ್ಕ್ಯಾನ್ ಮಾಡಬೇಡಿ, ಆ ವ್ಯಕ್ತಿಯನ್ನು ಬ್ಲಾಕ್ ಮಾಡಿ.`;
-    }
-    return `⚠️ **GOLDEN RULE OF UPI: PIN IS ONLY FOR SENDING MONEY!**
-
-1. **Never Scan a QR to "Receive" Money:** To receive funds into your bank account, you only need to provide your mobile number or UPI ID. You NEVER need to scan a barcode or enter your PIN.
-2. **Entering PIN Deducts Money:** Scammers on OLX/marketplace pose as military officers or buyers and send QR codes claiming to pay you. The moment you enter your PIN, money is stolen from your account.
-3. **Action:** Decline the request, do not scan the barcode, and block the user immediately.`;
-  }
-
-  // 3. Malicious APK / Electricity Bill / Fake Courier Phishing
-  if (text.includes('apk') || text.includes('electricity') || text.includes('power') || text.includes('bill') || text.includes('disconnect') || text.includes('ವಿದ್ಯುತ್') || text.includes('ಆಪ್') || text.includes('sms') || text.includes('link') || text.includes('courier') || text.includes('challan')) {
-    if (isKn) {
-      return `⚡ **ನಕಲಿ ವಿದ್ಯುತ್ ಬಿಲ್ / APK ಟ್ರೋಜನ್ ಎಚ್ಚರಿಕೆ:**
-
-1. **ಅಧಿಕೃತ ಬಿಲ್ ಸಂದೇಶಗಳು:** ವಿದ್ಯುತ್ ಮಂಡಳಿಗಳು (ಬೆಸ್ಕಾಂ/ಮೆಸ್ಕಾಂ ಇತ್ಯಾದಿ) ಎಂದಿಗೂ ವೈಯಕ್ತಿಕ 10-ಅಂಕಿಯ ಮೊಬೈಲ್ ಸಂಖ್ಯೆಯಿಂದ ಸಂದೇಶ ಅಥವಾ ವಾಟ್ಸಾಪ್ APK ಫೈಲ್ ಕಳುಹಿಸುವುದಿಲ್ಲ.
-2. **APK ಇನ್‌ಸ್ಟಾಲ್ ಮಾಡಬೇಡಿ:** ಈ APK ಫೈಲ್‌ಗಳು ರಿಮೋಟ್ ಆಕ್ಸೆಸ್ ಟ್ರೋಜನ್‌ಗಳಾಗಿದ್ದು (RAT), ನಿಮ್ಮ ಫೋನಿನ ಬ್ಯಾಂಕ್ ಒಟಿಪಿಗಳನ್ನು ವಂಚಕರಿಗೆ ಕದಿಯಲು ಕಳುಹಿಸುತ್ತವೆ.
-3. **ಈಗಾಗಲೇ ಇನ್‌ಸ್ಟಾಲ್ ಮಾಡಿದ್ದರೆ:**
-   - ತಕ್ಷಣ ಫೋನ್ ಅನ್ನು **Airplane Mode** (ಏರ್‌ಪ್ಲೇನ್ ಮೋಡ್) ಗೆ ಹಾಕಿ ವೈ-ಫೈ ಆಫ್ ಮಾಡಿ.
-   - Settings -> Apps ಗೆ ಹೋಗಿ ಆ ಅನುಮಾನಾಸ್ಪದ ಆಪ್ ಡಿಲೀಟ್ ಮಾಡಿ ಅಥವಾ ಫೋನ್ ಫ್ಯಾಕ್ಟರಿ ರೀಸೆಟ್ ಮಾಡಿ.
-   - ನಿಮ್ಮ ಬ್ಯಾಂಕ್ ಖಾತೆಗಳ ಪಾಸ್‌ವರ್ಡ್ ಬೇರೆ ಸಾಧನದಿಂದ ತಕ್ಷಣ ಬದಲಾಯಿಸಿ.`;
-    }
-    return `⚡ **MALICIOUS APK TROJAN / FAKE UTILITY BILL ALERT:**
-
-1. **Official Power Providers NEVER Send APK Files:** Electricity boards (BESCOM, Tata Power, etc.) send official SMS headers (e.g. VK-BESCOM) and NEVER ask you to install APK files or call mobile numbers to prevent disconnection.
-2. **Malware Payload:** These malicious APK files are Remote Access Trojans (RATs) that stealthily intercept bank OTPs and forward your SMS to scam syndicates.
-3. **Immediate Countermeasures:**
-   - **DO NOT Install:** Delete the file immediately.
-   - **If Already Installed:** Turn on **Airplane Mode** instantly to cut network communication.
-   - Go to Android Settings -> Accessibility & Apps -> Uninstall the suspicious app, or perform a full factory reset.
-   - Contact your bank from another phone to temporarily freeze internet banking.`;
-  }
-
-  // 4. Telegram / WhatsApp Part-time Task Scam
-  if (text.includes('job') || text.includes('part-time') || text.includes('telegram') || text.includes('task') || text.includes('like') || text.includes('youtube') || text.includes('review') || text.includes('ಕೆಲಸ') || text.includes('ಟಾಸ್ಕ್')) {
-    if (isKn) {
-      return `💼 **ಟೆಲಿಗ್ರಾಂ ಪಾರ್ಟ್-ಟೈಮ್ ಟಾಸ್ಕ್ ವಂಚನೆ ಎಚ್ಚರಿಕೆ:**
-
-1. **ವಂಚನೆಯ ವಿಧಾನ:** ಯೂಟ್ಯೂಬ್ ವಿಡಿಯೋ ಲೈಕ್ ಮಾಡಲು ಅಥವಾ ಗೂಗಲ್ ರಿವ್ಯೂ ನೀಡಲು ಮೊದಲು ₹150 - ₹500 ನೀಡುತ್ತಾರೆ. ನಂತರ ವಿಐಪಿ ಟಾಸ್ಕ್‌ಗಾಗಿ ₹50,000 ರಿಂದ ಲಕ್ಷಾಂತರ ರೂಪಾಯಿ ಠೇವಣಿ ಇಡಲು ಹೇಳಿ ಆ ಹಣವನ್ನು ಫ್ರೀಜ್ ಮಾಡುತ್ತಾರೆ.
-2. **ಹಣ ಮರಳಿ ಪಡೆಯಲು ಹೆಚ್ಚು ಹಣ ಕೇಳುತ್ತಾರೆ:** "ತೆರಿಗೆ ಪಾವತಿಸಿ" ಅಥವಾ "ಕ್ರೆಡಿಟ್ ಸ್ಕೋರ್ ಸರಿಪಡಿಸಿ" ಎಂದು ಮತ್ತಷ್ಟು ಹಣ ಕಿತ್ತುಕೊಳ್ಳುತ್ತಾರೆ.
-3. **ಕ್ರಮ:** ಯಾವುದೇ ಹಣವನ್ನು ಠೇವಣಿ ಇಡಬೇಡಿ! ಗ್ರೂಪ್‌ನಿಂದ ಹೊರಬನ್ನಿ ಮತ್ತು ವಂಚಕರನ್ನು ಬ್ಲಾಕ್ ಮಾಡಿ. 1930 ಗೆ ದೂರು ನೀಡಿ.`;
-    }
-    return `💼 **TELEGRAM / WHATSAPP PART-TIME TASK SCAM ALERT:**
-
-1. **The Trap Mechanism:** Scammers lure you with ₹200 - ₹500 payouts for simple tasks (liking YouTube videos, reviewing hotels on Google Maps).
-2. **The Escalation (Pig Butchering):** They move you to a Telegram VIP group and demand "prepaid cryptocurrency/investment tasks" where you must deposit ₹10,000 to ₹5,00,000 to unlock your earnings.
-3. **Crucial Rule:** Any job that asks YOU to pay money to earn money is a 100% scam. You will never get that money back once deposited.
-4. **Action:** Stop communication, do not send a single rupee, exit the Telegram group, and block all recruiters.`;
-  }
-
-  // 5. Fake Investment, Crypto & Stock Trading WhatsApp Groups
-  if (text.includes('invest') || text.includes('crypto') || text.includes('stock') || text.includes('trading') || text.includes('share') || text.includes('profit') || text.includes('sebi') || text.includes('ಹೂಡಿಕೆ') || text.includes('ಟ್ರೇಡಿಂಗ್')) {
-    if (isKn) {
-      return `📈 **ನಕಲಿ ಷೇರು ಮಾರುಕಟ್ಟೆ & ಕ್ರಿಪ್ಟೋ ಹೂಡಿಕೆ ವಂಚನೆ:**
-
-1. **ನಕಲಿ ಸೆಬಿ ಅನುಮೋದಿತ ಗ್ರೂಪ್‌ಗಳು:** ವಾಟ್ಸಾಪ್/ಟೆಲಿಗ್ರಾಂನಲ್ಲಿ ದೊಡ್ಡ ಲಾಭದ ಭರವಸೆ ನೀಡುವ ಗ್ರೂಪ್‌ಗಳು ನಕಲಿ ವಿದೇಶಿ ಆಪ್‌ಗಳಲ್ಲಿ ಕೃತಕವಾಗಿ ಲಾಭವನ್ನು ತೋರಿಸುತ್ತವೆ.
-2. **ವೈಯಕ್ತಿಕ ಖಾತೆಗೆ ಹಣ ವರ್ಗಾವಣೆ:** ಅಧಿಕೃತ ಬ್ರೋಕರ್‌ಗಳು (Zerodha, Groww) ಎಂದಿಗೂ ವ್ಯಕ್ತಿಗಳ ಖಾತೆಗೆ ಹಣ ಹಾಕಲು ಹೇಳುವುದಿಲ್ಲ.
-3. **ಕ್ರಮ:** ಆ ಆಪ್‌ನಿಂದ ಹಣ ವಿತ್‌ಡ್ರಾ ಮಾಡಲು ಶುಲ್ಕ ಕೇಳಿದರೆ ಹಣ ಹಾಕಬೇಡಿ. ತಕ್ಷಣ 1930 ಗೆ ಕರೆ ಮಾಡಿ ವಂಚಕರ ಬ್ಯಾಂಕ್ ಖಾತೆಯನ್ನು ಫ್ರೀಜ್ ಮಾಡಿಸಿ.`;
-    }
-    return `📈 **FAKE STOCK MARKET & CRYPTO TRADING SCAM ALERT:**
-
-1. **Manipulated Dashboards:** Scammers create WhatsApp groups pretending to be SEBI-registered institutional advisors. They show fake trading screens showing 500% "profits".
-2. **Mule Bank Accounts:** They instruct you to wire money to unknown individual savings accounts rather than registered clearing corporations.
-3. **The "Withdrawal Tax" Trap:** When you attempt to withdraw, they demand an additional 20-30% "GST/Tax deposit". That is completely fake.
-4. **Action:** Stop funding immediately. Report transaction UTR numbers to **1930** and file a complaint at [cybercrime.gov.in](https://cybercrime.gov.in).`;
-  }
-
-  // 6. Biometric AePS Fraud
-  if (text.includes('aeps') || text.includes('biometric') || text.includes('aadhaar') || text.includes('fingerprint') || text.includes('ಬಯೋಮೆಟ್ರಿಕ್') || text.includes('ಆಧಾರ್')) {
-    if (isKn) {
-      return `🔒 **ಆಧಾರ್ ಬಯೋಮೆಟ್ರಿಕ್ (AePS) ಹಣ ಕಳ್ಳತನ ತಡೆಗಟ್ಟುವಿಕೆ:**
-
-1. **ವಂಚನೆಯ ವಿಧಾನ:** ಭೂ ನೋಂದಣಿ ಅಥವಾ ಸಾರ್ವಜನಿಕ ದಾಖಲೆಗಳಿಂದ ಫಿಂಗರ್‌ಪ್ರಿಂಟ್ ನಕಲು ಮಾಡಿ ಒಟಿಪಿ ಇಲ್ಲದೆಯೇ ಬ್ಯಾಂಕ್ ಖಾತೆಯಿಂದ ಹಣ ಡ್ರಾ ಮಾಡುವುದು.
-2. **ತಕ್ಷಣದ ಪರಿಹಾರ - ಬಯೋಮೆಟ್ರಿಕ್ ಲಾಕ್:**
-   - ಮೊಬೈಲ್‌ನಲ್ಲಿ ಅಧಿಕೃತ **mAadhaar** ಆಪ್ ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ ಅಥವಾ myaadhaar.uidai.gov.in ಗೆ ಭೇಟಿ ನೀಡಿ.
-   - **Lock Biometrics** ಆಯ್ಕೆ ಮಾಡಿ. ಇದರಿಂದ ನಿಮ್ಮ ಹೆಬ್ಬೆರಳಿನ ಗುರುತನ್ನು ಯಾರೂ ದುರುಪಯೋಗಪಡಿಸಿಕೊಳ್ಳಲು ಸಾಧ್ಯವಿಲ್ಲ.
-3. **ಬ್ಯಾಂಕ್ ಹೊಣೆಗಾರಿಕೆ:** 72 ಗಂಟೆಗಳಲ್ಲಿ ಬ್ಯಾಂಕಿಗೆ ದೂರು ನೀಡಿದರೆ ಆರ್‌ಬಿಐ ನಿಯಮಾವಳಿಯಂತೆ ನಿಮ್ಮ ಹಣ ಮರುಪಾವತಿಗೆ ಅರ್ಹತೆ ಪಡೆಯುತ್ತೀರಿ.`;
-    }
-    return `🔒 **AADHAAR BIOMETRIC (AePS) THEFT DEFENSE:**
-
-1. **Vulnerability:** AePS allows micro-ATMs to debit up to ₹10,000 without OTP, using only Aadhaar number and fingerprint clones copied from public property records.
-2. **Immediate Preventive Step - Lock Aadhaar Biometrics:**
-   - Open the official **mAadhaar App** on your smartphone or visit [myaadhaar.uidai.gov.in](https://myaadhaar.uidai.gov.in).
-   - Sign in with OTP -> Navigate to **Lock/Unlock Biometrics** -> Toggle to **LOCKED**.
-3. **RBI 72-Hour Zero Liability Rule:**
-   - If unauthorized withdrawals occurred, report it in writing to your bank branch within 72 hours under RBI Customer Protection Circular to claim full reimbursement.`;
-  }
-
-  // 7. AI Voice Cloning / Distress Calls
-  if (text.includes('voice') || text.includes('clone') || text.includes('kidnap') || text.includes('ಧ್ವನಿ') || text.includes('ಕಿಡ್ನಾಪ್')) {
-    if (isKn) {
-      return `🎙️ **ಎಐ ಧ್ವನಿ ಕ್ಲೋನಿಂಗ್ ತುರ್ತು ಎಚ್ಚರಿಕೆ:**
-
-1. **ಪ್ಯಾನಿಕ್ ಆಗಬೇಡಿ:** ವಂಚಕರು ಸೋಷಿಯಲ್ ಮೀಡಿಯಾದಿಂದ 3 ಸೆಕೆಂಡುಗಳ ಆಡಿಯೋ ಪಡೆದು ನಿಮ್ಮ ಕುಟುಂಬದ ಧ್ವನಿಯನ್ನು ಎಐ ಮೂಲಕ ನಕಲು ಮಾಡಿ ಅಪಘಾತ/ಬಂಧನದ ಸುಳ್ಳು ಕಥೆ ಕಟ್ಟುತ್ತಾರೆ.
-2. **ಮೊದಲು ಪರಿಶೀಲಿಸಿ:** ಆ ಕರೆಯನ್ನು ಕಟ್ ಮಾಡಿ, ನಿಮ್ಮ ಕುಟುಂಬದ ಸದಸ್ಯರ ಪರಿಚಿತ ಫೋನ್ ಸಂಖ್ಯೆಗೆ ನೇರವಾಗಿ ಕರೆ ಮಾಡಿ.
-3. **ರಹಸ್ಯ ಕೋಡ್ ವರ್ಡ್:** ಕುಟುಂಬದೊಂದಿಗೆ ರಹಸ್ಯ ಕೋಡ್ ವರ್ಡ್ ನಿಗದಿಪಡಿಸಿ, ತುರ್ತು ಕರೆ ಬಂದಾಗ ಆ ಕೋಡ್ ವರ್ಡ್ ಕೇಳಿ.`;
-    }
-    return `🎙️ **AI VOICE CLONING / VIRTUAL KIDNAPPING ADVISORY:**
-
-1. **Do Not Panic:** Scammers scrape short audio clips from Instagram/Facebook to clone your child or relative's exact voice, staging fake car accident or police arrest distress calls.
-2. **Hang Up & Call Directly:** Do not send money or cryptocurrency. Hang up and call your loved one back directly on their saved, trusted phone number.
-3. **Family Safe Word:** Establish a secret verbal "Safe Word" with your family that only you share to immediately verify identity in unexpected emergencies.`;
-  }
-
-  // 8. Money deducted / Emergency Golden Hour
-  if (text.includes('deducted') || text.includes('hacked') || text.includes('stolen') || text.includes('ಹಣ ಕಳೆದುಹೋಯಿತು') || text.includes('ಖಾತೆ') || text.includes('loss') || text.includes('unauthorized')) {
-    if (isKn) {
-      return `🛑 **ಸೈಬರ್ ಸುವರ್ಣ ಗಂಟೆ (Golden Hour) ತುರ್ತು ಕ್ರಮಗಳು:**
-
-1. **ತಕ್ಷಣ 1930 ಗೆ ಕರೆ ಮಾಡಿ:** ವಂಚನೆ ನಡೆದ ಮೊದಲ 2-3 ಗಂಟೆಗಳಲ್ಲಿ 1930 ಗೆ ಕರೆ ಮಾಡಿದರೆ ವಂಚಕನ ಖಾತೆಯಲ್ಲಿರುವ ಹಣವನ್ನು ಫ್ರೀಜ್ ಮಾಡಬಹುದು.
-2. **ಬ್ಯಾಂಕ್ ಕಾರ್ಡ್/ಖಾತೆ ಬ್ಲಾಕ್ ಮಾಡಿ:** ನಿಮ್ಮ ಬ್ಯಾಂಕಿನ 24/7 ಕಸ್ಟಮರ್ ಕೇರ್ ನಂಬರ್‌ಗೆ ಕರೆ ಮಾಡಿ ನೆಟ್‌ಬ್ಯಾಂಕಿಂಗ್ ಮತ್ತು ಡೆಬಿಟ್ ಕಾರ್ಡ್ ತಕ್ಷಣ ಬ್ಲಾಕ್ ಮಾಡಿ.
-3. **ದೂರು ದಾಖಲಿಸಿ:** [cybercrime.gov.in](https://cybercrime.gov.in) ನಲ್ಲಿ ಬ್ಯಾಂಕ್ ವಹಿವಾಟು UTR ಸಂಖ್ಯೆ ಮತ್ತು ವಂಚಕನ ವಿವರಗಳೊಂದಿಗೆ ಅಧಿಕೃತ ದೂರು ಸಲ್ಲಿಸಿ.`;
-    }
-    return `🛑 **EMERGENCY "GOLDEN HOUR" DEFENSE PROTOCOL:**
-
-1. **Dial 1930 Immediately (India):** If unauthorized funds were debited within the last few hours, calling the National Cyber Fraud Reporting Helpline (1930) enables authorities to freeze funds across banking switches before scammers cash out.
-2. **Block Bank Accounts & Cards:** Call your bank's 24/7 fraud helpline (e.g. SBI: 1800 11 1109, HDFC: 1800 1600, ICICI: 1800 1080) to instantly block your debit card, UPI access, and netbanking.
-3. **Preserve Digital Evidence:** Save transaction SMS, 12-digit UTR numbers, caller phone logs, WhatsApp chats, and bank statements for your police FIR.`;
-  }
-
-  return null;
-}
-
-// Multi-turn general assistant endpoint with cybersecurity specialization.
-app.post('/api/chat', async (req, res) => {
-  const { messages: rawMessages, language: requestedLanguage } = req.body || {};
-  if (!Array.isArray(rawMessages) || rawMessages.length === 0) {
-    return res.status(400).json({ error: 'Messages array is required' });
-  }
-
-  const messages = rawMessages.slice(-24);
-  if (messages.some((message: any) =>
-    !message ||
-    !['user', 'model', 'assistant'].includes(message.role) ||
-    typeof message.text !== 'string' ||
-    message.text.trim().length === 0 ||
-    message.text.length > 8000
-  )) {
-    return res.status(400).json({ error: 'Each message must have a supported role and contain 1 to 8000 characters.' });
-  }
-
-  if (messages[messages.length - 1].role !== 'user') {
-    return res.status(400).json({ error: 'The latest message must be from the user.' });
-  }
-
-  const language = typeof requestedLanguage === 'string' ? requestedLanguage : 'en';
-  const lastUserMsg = messages[messages.length - 1].text;
-
-  if (!ai || !apiKey) {
-    const reply = getSecurityFallbackReply(lastUserMsg, language);
-    if (!reply) {
-      return res.status(503).json({ error: 'The AI assistant is not configured. Please contact the site administrator.' });
-    }
-    return res.json({ reply, model: 'cybershield-security-rules' });
-  }
-
-  try {
-    const formattedContents = messages.map((m: { role: string; text: string }) => ({
-      role: m.role === 'model' || m.role === 'assistant' ? 'model' : 'user',
-      parts: [{ text: m.text }],
-    }));
-
-    const response = await ai.models.generateContent({
-      model: 'gemini-3.8-flash',
-      contents: formattedContents,
-      config: {
-        systemInstruction: `${CYBER_CHAT_SYSTEM_INSTRUCTION}\n\nThe selected interface language is ${CHAT_LANGUAGE_NAMES[language] || 'the language used by the user'}. Reply in that language unless the user requests another.`,
-        tools: [{ googleSearch: {} }],
-      },
-    });
-
-    const reply = response.text;
-    if (!reply) {
-      return res.status(502).json({ error: 'The AI assistant returned an empty response. Please try again.' });
-    }
-    res.json({ reply, model: 'gemini-3.8-flash' });
-  } catch (error) {
-    console.error('[CyberShield Chatbot] Gemini request failed:', error);
-    res.status(502).json({ error: 'The AI assistant could not complete that request. Please try again shortly.' });
   }
 });
 

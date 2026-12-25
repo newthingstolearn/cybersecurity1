@@ -7,8 +7,7 @@ export type ActivePage =
   | 'senior'
   | 'student'
   | 'helplines'
-  | 'stations'
-  | 'chatbot';
+  | 'stations';
 
 export interface ChatMessage {
   id: string;

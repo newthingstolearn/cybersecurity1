@@ -252,15 +252,20 @@ export const NearbyStationsPage: React.FC<Props> = ({ language = 'en' }) => {
             const geocodeUrl = new URL('https://nominatim.openstreetmap.org/search');
             geocodeUrl.searchParams.set('q', `${searchedCity}, India`);
             geocodeUrl.searchParams.set('format', 'jsonv2');
-            geocodeUrl.searchParams.set('limit', '1');
+            geocodeUrl.searchParams.set('limit', '5');
             geocodeUrl.searchParams.set('countrycodes', 'in');
             const geocodeResponse = await fetch(geocodeUrl, {
               signal: controller.signal,
             });
             if (!geocodeResponse.ok) throw new Error('Could not find that city right now. Please try again.');
-            const results = await geocodeResponse.json() as Array<{ lat: string; lon: string }>;
-            const lat = Number(results[0]?.lat);
-            const lon = Number(results[0]?.lon);
+            const results = await geocodeResponse.json() as Array<{ lat: string; lon: string; addresstype?: string; type?: string }>;
+            const locationResult =
+              results.find((result) =>
+                ['city', 'town', 'village'].includes(result.addresstype || '') ||
+                result.type === 'city'
+              ) || results[0];
+            const lat = Number(locationResult?.lat);
+            const lon = Number(locationResult?.lon);
             if (!Number.isFinite(lat) || !Number.isFinite(lon)) throw new Error('That city or location could not be found.');
             center = { lat, lon };
             }
@@ -302,9 +307,12 @@ export const NearbyStationsPage: React.FC<Props> = ({ language = 'en' }) => {
 
     locationRequestId.current += 1;
     setIsLocating(false);
+    setIsLoadingStations(true);
+    setStationsError(null);
+    setStations([]);
+    setLocationError(null);
     setSearchedCity(city);
     setIsLiveLocation(false);
-    setLocationError(null);
   };
 
   const placeType = searchCategory === 'cyber'
